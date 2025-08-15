@@ -1396,6 +1396,11 @@ function find_installed_tree(pkg::PkgId, hash::SHA1)
             ispath(path) && return path
         end
     end
+    mbypath = manifest_uuid_path(Sys.STDLIB, pkg)
+    if mbypath isa String && isfile(mbypath)
+        return mbypath
+    end
+    # no depot contains the package, return nothinging to stop looking
     return nothing
 end
 
