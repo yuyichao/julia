@@ -231,7 +231,7 @@ function link_image_cmd(path, out; is_sysimage::Bool = false, debug_runtime::Boo
         libc           = _find_loaded(r"/(?:libc|ld-musl-[^/]+)\.so\.\d+$")     # system libc
         ld_linux       = _find_loaded(r"/ld-(?:linux|musl|elf)[^/]*\.so\.\d+$") # system ld
         libc_nonshared = _find_static("libc_nonshared.a")
-        append!(LIBS,     String["-lgcc", "--as-needed", "-lgcc_s", "-latomic", "--no-as-needed"])
+        append!(LIBS,     String["-lgcc", "--as-needed", _find_loaded(r"libgcc_s\."), "-latomic", "--no-as-needed"])
         # musl has no separate libm: its math functions are part of libc
         libm = _find_loaded_or_nothing(r"/libm\.so\.\d+$")               # system libm
         libm === nothing || append!(LIBS, String["--as-needed", libm, "--no-as-needed"])
