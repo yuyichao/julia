@@ -15,20 +15,12 @@ export libpicosat
 # These get calculated in __init__()
 const PATH = Ref("")
 const PATH_list = String[]
-const LIBPATH = Ref("")
-const LIBPATH_list = String[]
-artifact_dir::String = ""
+const LIBPATH = Ref("/usr/lib")
+const LIBPATH_list = String["/usr/lib"]
+artifact_dir::String = "/usr"
 
-libpicosat_path::String = ""
-const libpicosat = LazyLibrary(
-    if Sys.iswindows()
-        BundledLazyLibraryPath("libpicosat.dll")
-    elseif Sys.isapple()
-        BundledLazyLibraryPath("libpicosat.dylib")
-    else
-        BundledLazyLibraryPath("libpicosat.so")
-    end
-)
+const libpicosat_path = "/usr/lib/libpicosat.so"
+const libpicosat = LazyLibrary(libpicosat_path)
 
 function eager_mode()
     dlopen(libpicosat)
@@ -37,13 +29,6 @@ is_available() = true
 
 # JLLWrappers path compatibility accessor
 get_libpicosat_path() = libpicosat_path
-
-function __init__()
-    global libpicosat_path = string(libpicosat.path)
-    global artifact_dir = dirname(Sys.BINDIR)
-    LIBPATH[] = dirname(libpicosat_path)
-    push!(LIBPATH_list, LIBPATH[])
-end
 
 if Base.generating_output()
     precompile(eager_mode, ())
