@@ -91,6 +91,7 @@ USE_SYSTEM_LMDB:=0
 USE_SYSTEM_P7ZIP:=0
 USE_SYSTEM_LLD:=0
 USE_SYSTEM_LIBPICOSAT:=0
+USE_SYSTEM_MIMALLOC:=0
 
 # Link libjulia-internal with static libgcc and libstdc++
 USE_RT_STATIC_LIBGCC:=1
@@ -1458,7 +1459,11 @@ override WITH_MIMALLOC := 0
 endif
 
 ifeq ($(WITH_MIMALLOC), 1)
-  MIMALLOC := $(build_libdir)/libmimalloc.a
+  ifeq ($(USE_SYSTEM_MIMALLOC), 1)
+    MIMALLOC := -lmimalloc
+  else
+    MIMALLOC := $(build_libdir)/libmimalloc.a
+  endif
   JCFLAGS += -DMIMALLOC_ENABLED
   JCXXFLAGS += -DMIMALLOC_ENABLED
 else

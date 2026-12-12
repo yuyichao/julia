@@ -189,7 +189,9 @@ DEP_LIBS += terminfo
 endif
 
 ifeq ($(WITH_MIMALLOC), 1)
+ifeq ($(USE_SYSTEM_MIMALLOC), 0)
 DEP_LIBS += mimalloc
+endif
 endif
 
 # Only compile standalone LAPACK if we are not using OpenBLAS.
