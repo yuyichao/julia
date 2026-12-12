@@ -18,6 +18,18 @@
 #include <unistd.h>
 #endif
 
+// Error codes from LMDB 1.0 and from the patches in deps/patches, which a system
+// LMDB may lack. LMDB never returns the patch codes without the patches.
+#ifndef MDB_PROBLEM
+#define MDB_PROBLEM MDB_CORRUPTED
+#endif
+#ifndef MDB_REMOTE_FS
+#define MDB_REMOTE_FS (-30768)
+#endif
+#ifndef MDB_PIDNS_MISMATCH
+#define MDB_PIDNS_MISMATCH (-30767)
+#endif
+
 namespace endian = llvm::support::endian;
 using endianness = llvm::endianness;
 
@@ -107,12 +119,16 @@ static std::optional<std::string> getCachePath() JL_CANSAFEPOINT
         return {};
 
     // LMDB 1.0 cannot open data files created by LMDB 0.9, so use a
-    // different directory than the LMDB 0.9 based versions of this code.
+    // different directory for each LMDB major version, which can differ
+    // with a system LMDB.
     // LMDB's data and lock layouts depend on the target ABI (including word
     // size and libc mutex layout). Separate targets that share a depot.
+    int LMDBMajor = 0;
+    mdb_version(&LMDBMajor, nullptr, nullptr);
     return (llvm::Twine(jl_string_ptr(DepotStr)) + "/cache/v" +
             llvm::Twine(JULIA_VERSION_MAJOR) + "." + llvm::Twine(JULIA_VERSION_MINOR) +
-            "/objcache-lmdb1/" + jl_ExecutionEngine->getTargetTriple().str())
+            "/objcache-lmdb" + llvm::Twine(LMDBMajor) + "/" +
+            jl_ExecutionEngine->getTargetTriple().str())
         .str();
 }
 
