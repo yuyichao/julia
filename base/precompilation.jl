@@ -896,6 +896,10 @@ function fixup_stdlib_deps!(deps::Dict{UUID, Vector{UUID}}, weakdeps::Dict{UUID,
         project_extensions = get(Dict{String, Any}, project_d, "extensions")::Dict{String, Any}
         pkg_deps = get!(Vector{UUID}, deps, uuid)
         for (dep_name, _dep_uuid) in project_deps
+            # A package can list a dependency under both `[deps]` and `[weakdeps]`
+            # (for compatibility with Julia versions without weak dependencies).
+            # It is a weak dependency then and may not be installed.
+            haskey(project_weakdeps, dep_name) && continue
             dep_uuid = UUID(_dep_uuid::String)
             dep_uuid in pkg_deps && continue
             push!(pkg_deps, dep_uuid)
